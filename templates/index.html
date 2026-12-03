@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Авиаперелёты</title>
+</head>
+
+<body>
+    <h1>Flight Explorer</h1>
+    <p>навигация</p>
+    <form action="/" method="get">
+        <p>
+            <label for="from">Откуда:</label>
+            <select name="from" id="from">
+                <option value="">Все</option>
+                {%for airport in airports%}
+                    <option value="{{airport.iata_code}}" {{"selected" if airport.iata_code == current_from_}}>{{airport.iata_code}} - {{airport.city}}</option>
+                {%endfor%}                 
+            </select>
+        </p>
+        <p>
+            <label for="to">Куда:</label>
+            <select name="to" id="to">
+                <option value="">Все</option>
+                {%for airport in airports%}
+                    <option value="{{airport.iata_code}}" {{"selected" if airport.iata_code == current_to}}>{{airport.iata_code}} - {{airport.city}}</option>
+                {%endfor%}  
+            </select>
+        </p>
+        <p>
+            <label for="airline">Авиакомпания:</label>
+            <select name="airline" id="airline">
+                <option value="">Все</option>
+                {%for airline in airlines%}
+                    <option value="{{airline.iata_code}}" {{"selected" if airline.iata_code == current_airline}}>{{airline.airline}}</option>
+                {%endfor%} 
+            </select>
+        </p>
+        <p>
+            <label for="month">Месяц:</label>
+            <select name="month" id="month">
+                {% set months =
+                ["Январь","Февраль","Март","Апрель","Май","Июнь","Июль","Август","Сентябрь","Октябрь","Ноябрь","Декабрь",]
+                %}
+                {% for month in months %}
+                <option value="{{loop.index}}" {{"selected" if loop.index == current_month|int}}>{{month}}</option>
+                {% endfor %}
+            </select>
+        </p>
+        <p>
+        <fieldset>
+            <legend>Сортировка</legend>
+            <select name="sort" id="sort">
+                <option value="date" {{"selected" if current_sort == "date"}}>Дата</option>
+                <option value="distance" {{"selected" if current_sort == "distance"}}>Расстояние</option>
+                <option value="delay" {{"selected" if current_sort == "delay"}}>Задержка</option>
+            </select>
+            <br>
+            <input type="radio" name="sort_direction" id="asc" value="asc" {{"checked" if current_sort_direction == "asc"}}>
+            <label for="asc">По убыванию</label>
+            <br>
+            <input type="radio" name="sort_direction" id="desc" value="desc" {{"checked" if current_sort_direction == "desc"}}>
+            <label for="desc">По возрастанию</label>
+        </fieldset>
+        </p>
+        <input type="submit" value="Поиск">
+    </form>
+    <h2>Результаты поиска</h2>
+    <p>Найдено: 1234 рейса</p>
+    <table border=1>
+        <tr>
+           <th>Дата</th> 
+           <th>Направление</th> 
+           <th>Расстояние</th> 
+           <th>Время вылета</th> 
+           <th>Время прибытия</th> 
+           <th>Задержка</th> 
+           <th>Статус</th> 
+        </tr>
+        <tr>
+           <td>...</td> 
+           <td>...</td> 
+           <td>...</td> 
+           <td>...</td> 
+           <td>...</td> 
+           <td>...</td> 
+           <td>...</td> 
+        </tr>
+        {{flights}}
+    </table>
+    <p>Страница 1 из 100</p>
+    <a href="#">◀</a>
+    <a href="#">▶</a>
+
+
+</body>
+
+</html>

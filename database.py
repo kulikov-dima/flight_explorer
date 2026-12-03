@@ -1,0 +1,136 @@
+import sqlite3
+import logging
+
+logger = logging.getLogger(__name__)
+
+class DictRow(sqlite3.Row):
+    def __repr__(self):
+        return str(dict(self))
+
+
+def connect():
+    connection = sqlite3.connect("flights.db")
+    connection.row_factory = DictRow
+    return connection
+
+
+def get_airlines(connection: sqlite3.Connection) -> list[sqlite3.Row]:
+    cursor = connection.execute("""
+        SELECT *
+        FROM airlines
+        ORDER BY airline
+    """)
+
+    return cursor.fetchall()
+
+
+def get_airports(connection: sqlite3.Connection) -> list[sqlite3.Row]:
+    cursor = connection.execute("""
+        SELECT *
+        FROM airports
+        ORDER BY airport
+    """)
+
+    return cursor.fetchall()
+
+
+def find_airports(city):
+    cursor = connection.execute(
+        """
+        SELECT iata_code, airport, city, state
+        FROM airports
+        WHERE city LIKE ?
+        ORDER BY city
+    """,
+        (f"%{city}%",),
+    )
+
+    return cursor.fetchall()
+
+
+def find_flights(origin, destination):
+    params = [origin]
+    if destination:
+        destination_clause = "and destination_airport = ?"
+        params.append(destination)
+    else:
+        destination_clause = ""
+
+    cursor = connection.execute(
+        f"""
+        SELECT
+            year,
+            month,
+            day,
+            airlines.airline AS airline_name,
+            flight_number,
+            departure_delay,
+            arrival_delay,
+            cancelled
+        FROM flights
+        JOIN airlines
+            ON flights.airline = airlines.iata_code
+        WHERE origin_airport = ?
+            {destination_clause}
+        ORDER BY year, month, day
+        LIMIT 20
+    """,
+        params,
+    )
+
+    return cursor.fetchall()
+
+
+def find_fligts_filters(
+    connection: sqlite3.Connection,
+    from_=None,
+    to=None,
+    airline=None,
+    month=None,
+    sort=None,
+    sort_direction=None,
+    page=None,
+):
+    []
+    query = """SELECT *
+            FROM flights f
+            JOIN airlines a
+                ON f.airline = a.iata_code
+            WHERE 1=1
+            """
+    # filters
+    params = []
+    filters = {
+        "f.origin_airport":from_,
+        "f.destination_airport":to,
+        "f.airline":airline,
+        "f.month":month,
+    }
+    for column, value in filters.items():
+        if value:
+            query += f" and {column} = ?"
+            params.append(value)
+    # sort
+    if sort == "date":
+        query += " order by year,month,day"
+    elif sort == "distance":
+        query += " order by distance"
+    elif sort == "delay":
+        query += " order by delay"
+    query += f" {sort_direction}"
+    query += " limit 50"
+    logger.debug(query)
+    query_debug = 
+    cursor = connection.execute(query, params)
+    return cursor.fetchall()
+
+    
+
+
+
+    
+
+
+if __name__ == "__main__":
+    connection = sqlite3.connect("flights.db")
+    connection.row_factory = sqlite3.Row

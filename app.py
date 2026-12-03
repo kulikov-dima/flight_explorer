@@ -1,0 +1,62 @@
+from flask import Flask, render_template, request
+import database as db
+import logging
+logger = logging.getLogger(__name__)
+PER_PAGE = 25
+
+app = Flask(__name__)
+
+
+@app.route("/")
+def index():
+    from_ = request.args.get(
+        "from",
+    )
+    to = request.args.get(
+        "to",
+    )
+    airline = request.args.get(
+        "airline",
+    )
+    month = request.args.get(
+        "month",
+    )
+    sort = request.args.get("sort", "asc")
+    sort_direction = request.args.get(
+        "sort_direction",
+    )
+    page = request.args.get("page", 1)
+
+    connection = db.connect()
+    airlines = db.get_airlines(connection)
+    airports = db.get_airports(connection)
+    flights = db.find_fligts_filters(
+        connection,
+        from_=from_,
+        to=to,
+        airline=airline,
+        month=month,
+        sort=sort,
+        sort_direction=sort_direction,
+        page=page,
+    )
+    logger.debug(flights)
+    connection.close()
+    return render_template(
+        "index.html",
+        airlines=airlines,
+        airports=airports,
+        current_from_=from_,
+        current_to=to,
+        current_airline=airline,
+        current_month=month,
+        current_sort=sort,
+        current_sort_direction=sort_direction,
+        current_page=page,
+        flights=flights,
+    )
+
+
+if __name__ == "__main__":
+    logging.basicConfig(level=logging.DEBUG)
+    app.run(debug=True, host="0.0.0.0")
