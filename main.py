@@ -1,58 +1,48 @@
 import database
 from textwrap import dedent
 
+
 def show_airlines():
-    airlines = database.get_airlines()
+    connection = database.connect()
+    airlines = database.get_airlines(
+        connection,
+    )
 
     for airline in airlines:
-        print(
-            airline["iata_code"],
-            airline["airline"],
-            sep=" - "
-        )
+        print(airline["iata_code"], airline["airline"], sep=" - ")
+
 
 def search_airports():
     city = input("Введите название города: ")
 
-    airports = database.find_airports(city)
+    connection = database.connect()
+    airports = database.find_airports(connection, city)
 
     if not airports:
         print("Аэропорты не найдены")
         return
 
     for airport in airports:
-        print(
-            airport["iata_code"],
-            airport["airport"],
-            airport["city"],
-            sep=" - "
-        )
+        print(airport["iata_code"], airport["airport"], airport["city"], sep=" - ")
 
-def search_flights(origin = True, destination = True):
+
+def search_flights(origin=True, destination=True):
     if origin:
         origin = input("Аэропорт отправления: ").upper()
     if destination:
         destination = input("Аэропорт назначения: ").upper()
 
-    flights = database.find_flights(origin, destination)
+    connection = database.connect()
+    flights = database.find_flights(connection, origin, destination)
 
     if not flights:
         print("Рейсы не найдены")
         return
 
     for flight in flights:
-        date = (
-            f"{flight['year']}-"
-            f"{flight['month']:02}-"
-            f"{flight['day']:02}"
-        )
+        date = f"{flight['year']}-" f"{flight['month']:02}-" f"{flight['day']:02}"
 
-        print(
-            date,
-            flight["airline_name"],
-            flight["flight_number"],
-            sep=" | "
-        )
+        print(date, flight["airline_name"], flight["flight_number"], sep=" | ")
 
         if flight["cancelled"]:
             print("Рейс отменён")
@@ -62,9 +52,11 @@ def search_flights(origin = True, destination = True):
 
         print()
 
+
 def search_delayed_flights():
-    # input = 
+    # input =
     ...
+
 
 def main():
     while True:
@@ -80,7 +72,7 @@ def main():
         """))
 
         choice = input("Выберите действие: ")
-        
+
         if choice == "1":
             show_airlines()
 

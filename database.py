@@ -3,6 +3,7 @@ import logging
 
 logger = logging.getLogger(__name__)
 
+
 class DictRow(sqlite3.Row):
     def __repr__(self):
         return str(dict(self))
@@ -34,7 +35,7 @@ def get_airports(connection: sqlite3.Connection) -> list[sqlite3.Row]:
     return cursor.fetchall()
 
 
-def find_airports(city):
+def find_airports(connection: sqlite3.Connection, city):
     cursor = connection.execute(
         """
         SELECT iata_code, airport, city, state
@@ -48,7 +49,7 @@ def find_airports(city):
     return cursor.fetchall()
 
 
-def find_flights(origin, destination):
+def find_flights(connection: sqlite3.Connection, origin, destination):
     params = [origin]
     if destination:
         destination_clause = "and destination_airport = ?"
@@ -100,10 +101,10 @@ def find_fligts_filters(
     # filters
     params = []
     filters = {
-        "f.origin_airport":from_,
-        "f.destination_airport":to,
-        "f.airline":airline,
-        "f.month":month,
+        "f.origin_airport": from_,
+        "f.destination_airport": to,
+        "f.airline": airline,
+        "f.month": month,
     }
     for column, value in filters.items():
         if value:
