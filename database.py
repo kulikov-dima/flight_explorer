@@ -91,8 +91,7 @@ def find_fligts_filters(
     sort_direction=None,
     page=None,
 ):
-    []
-    query = """SELECT *
+    query = """SELECT f.*, a.airline as AIRLINE_NAME
             FROM flights f
             JOIN airlines a
                 ON f.airline = a.iata_code
@@ -120,15 +119,9 @@ def find_fligts_filters(
     query += f" {sort_direction}"
     query += " limit 50"
     logger.debug(query)
-    query_debug = 
+    logger.debug(params)
     cursor = connection.execute(query, params)
     return cursor.fetchall()
-
-    
-
-
-
-    
 
 
 if __name__ == "__main__":
