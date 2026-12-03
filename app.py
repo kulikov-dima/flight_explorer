@@ -21,9 +21,9 @@ def index():
     month = request.args.get(
         "month",
     )
-    sort = request.args.get("sort", "asc")
+    sort = request.args.get("sort", "date")
     sort_direction = request.args.get(
-        "sort_direction",
+        "sort_direction", "asc"
     )
     page = request.args.get("page", 1)
 
