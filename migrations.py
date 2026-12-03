@@ -45,16 +45,15 @@ def create_tables(connection: sqlite3.Connection):
             {",\n".join([" ".join(c) for c in FLIGHT_COLUMNS])}
         )
         """
-    print(flights_sql)
     connection.execute(flights_sql)
 
-def insert_csv_file(filename: str, columns: list[str] = None):
+def insert_csv_file(connection: sqlite3.Connection, filename: str, usecols: list[str] = None):
     # прочитать файл
     with open(f'data/{filename}.csv', 'r', encoding='utf-8', newline='') as f:
         reader = csv.DictReader(f)
         for line in reader:
-            if columns:
-                line = {k:v for k,v in line.items() if k in columns}
+            if usecols:
+                line = {k:v for k,v in line.items() if k in usecols}
             column_names = ",".join(line.keys())
             placeholders = ",".join(["?"] * len(line))
             sql = f"insert into {filename} ({column_names}) values ({placeholders})"
@@ -68,12 +67,15 @@ def check_csv_columns():
         print(f.readline())
         print(f.readline())
 
+def run_migrations():
+    connection = sqlite3.connect("flights.db")
+    create_tables(connection)
+    insert_csv_file(connection, 'airlines')
+    insert_csv_file(connection, 'airports', usecols=["IATA_CODE","AIRPORT","CITY","STATE","COUNTRY"])
+    insert_csv_file(connection, 'flights', usecols=[c[0] for c in FLIGHT_COLUMNS])
+    connection.commit()
+    connection.close()
+
 if __name__ == "__main__":
-    check_csv_columns()
-    # connection = sqlite3.connect("flights.db")
-    # create_tables()
-    # insert_csv_file('airlines')
-    # insert_csv_file('airports', usecols=["IATA_CODE","AIRPORT","CITY","STATE","COUNTRY"])
-    # insert_csv_file('flights', usecols=[c[0] for c in FLIGHT_COLUMNS])
-    # connection.commit()
-    # connection.close()
+    # check_csv_columns()
+    run_migrations()
