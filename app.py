@@ -9,6 +9,14 @@ PER_PAGE = 25
 
 app = Flask(__name__)
 
+def add_date(flights: list[dict]):
+    res = []
+    for flight in flights:
+        res.append({
+            **flight,
+            "DATE": f"{flight['YEAR']}-{flight['MONTH']:>02}-{flight['DAY']:>02}"
+        })
+    return res
 
 @app.route("/")
 def index():
