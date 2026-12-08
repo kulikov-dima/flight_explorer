@@ -79,20 +79,24 @@
            <th>Задержка</th> 
            <th>Статус</th> 
         </tr>
+        {% for flight in flights %}
         <tr>
-           <td>...</td> 
-           <td>...</td> 
-           <td>...</td> 
-           <td>...</td> 
-           <td>...</td> 
-           <td>...</td> 
-           <td>...</td> 
+            <td>{{flight.DATE}}</td> 
+            <td>{{flight.ORIGIN_AIRPORT}}->{{flight.DESTINATION_AIRPORT}}</td> 
+            <td>{{flight.DISTANCE}}</td> 
+            <td>{{flight.SCHEDULED_DEPARTURE}}</td> 
+            <td>{{flight.SCHEDULED_ARRIVAL}}</td> 
+            <td>{{flight.ARRIVAL_DELAY}}</td> 
+            <td>{{flight.STATUS}}</td> 
         </tr>
-        {{flights}}
+        {% endfor %}
+        <!-- {{flights}} -->
     </table>
     <p>Страница 1 из 100</p>
-    <a href="#">◀</a>
-    <a href="#">▶</a>
+    {% if current_page > 1 %}
+    <a href="{{url_for('index', page=current_page-1)}}">◀</a>
+    {% endif %}
+    <a href="{{url_for('index', page=current_page+1)}}">▶</a>
 
 
 </body>

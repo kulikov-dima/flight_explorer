@@ -6,6 +6,14 @@ PER_PAGE = 25
 
 app = Flask(__name__)
 
+def add_date(flights: list[dict]):
+    res = []
+    for flight in flights:
+        res.append({
+            **flight,
+            "DATE": f"{flight['YEAR']}-{flight['MONTH']:>02}-{flight['DAY']:>02}"
+        })
+    return res
 
 @app.route("/")
 def index():
@@ -25,7 +33,7 @@ def index():
     sort_direction = request.args.get(
         "sort_direction", "asc"
     )
-    page = request.args.get("page", 1)
+    page = int(request.args.get("page", 1))
 
     connection = db.connect()
     airlines = db.get_airlines(connection)
@@ -40,7 +48,9 @@ def index():
         sort_direction=sort_direction,
         page=page,
     )
-    logger.debug(flights)
+    # ADD DATE
+    flights = add_date(flights)
+    # logger.debug(flights)
     connection.close()
     return render_template(
         "index.html",

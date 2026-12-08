@@ -91,6 +91,7 @@ def find_fligts_filters(
     sort=None,
     sort_direction=None,
     page=None,
+    per_page=25,
 ):
     query = """SELECT f.*, a.airline as AIRLINE_NAME
             FROM flights f
@@ -118,7 +119,9 @@ def find_fligts_filters(
     elif sort == "delay":
         query += " order by delay"
     query += f" {sort_direction}"
-    query += " limit 50"
+    query += f" limit {per_page}"
+    query += f" offset {per_page*(page-1)}"
+
     logger.debug(query)
     logger.debug(params)
     cursor = connection.execute(query, params)
