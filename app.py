@@ -1,8 +1,11 @@
 from flask import Flask, render_template, request
 import database as db
 import logging
+from math import ceil
+
 logger = logging.getLogger(__name__)
 PER_PAGE = 25
+
 
 app = Flask(__name__)
 
@@ -25,7 +28,7 @@ def index():
     sort_direction = request.args.get(
         "sort_direction", "asc"
     )
-    page = request.args.get("page", 1)
+    page = int(request.args.get("page", 1))
 
     connection = db.connect()
     airlines = db.get_airlines(connection)
@@ -39,8 +42,17 @@ def index():
         sort=sort,
         sort_direction=sort_direction,
         page=page,
+        per_page=PER_PAGE,
     )
-    logger.debug(flights)
+    flights_count = db.count_flights_filters(
+        connection,
+        from_=from_,
+        to=to,
+        airline=airline,
+        month=month,
+    )['count']
+    pages_count = ceil(flights_count/PER_PAGE)
+    
     connection.close()
     return render_template(
         "index.html",
@@ -54,6 +66,8 @@ def index():
         current_sort_direction=sort_direction,
         current_page=page,
         flights=flights,
+        flights_count=flights_count,
+        pages_count=pages_count,
     )
 
 

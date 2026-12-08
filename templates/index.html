@@ -68,7 +68,7 @@
         <input type="submit" value="Поиск">
     </form>
     <h2>Результаты поиска</h2>
-    <p>Найдено: 1234 рейса</p>
+    <p>Найдено: {{flights_count}} рейса</p>
     <table border=1>
         <tr>
            <th>Дата</th> 
@@ -79,20 +79,24 @@
            <th>Задержка</th> 
            <th>Статус</th> 
         </tr>
-        <tr>
-           <td>...</td> 
-           <td>...</td> 
-           <td>...</td> 
-           <td>...</td> 
-           <td>...</td> 
-           <td>...</td> 
-           <td>...</td> 
-        </tr>
-        {{flights}}
+        {% for flight in flights %}
+            <tr>
+                <td>{{flight.YEAR}}-{{flight.MONTH}}-{{flight.DAY}}</td>
+                <td>{{flight.ORIGIN_AIRPORT}} -> {{flight.DESTINATION_AIRPORT}}</td>
+                <td>{{flight.DISTANCE}}</td>
+                <td>{{flight.SCHEDULED_DEPARTURE}}</td>
+                <td>{{flight.SCHEDULED_ARRIVAL}}</td>
+                <td>{{flight.ARRIVAL_DELAY}}</td>
+                <td>{{flight.STATUS}}</td>
+            </tr>
+        {% endfor %}
+        <!-- {{flights[0]}} -->
     </table>
-    <p>Страница 1 из 100</p>
-    <a href="#">◀</a>
-    <a href="#">▶</a>
+    <p>Страница {{current_page}} из {{pages_count}}</p>
+    {% if current_page > 1 %}
+        <a href="{{url_for('index', page=current_page-1)}}">◀</a>
+    {% endif %}
+    <a href="{{url_for('index', page=current_page+1)}}">▶</a>
 
 
 </body>

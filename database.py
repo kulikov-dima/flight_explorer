@@ -81,6 +81,34 @@ def find_flights(connection: sqlite3.Connection, origin, destination):
 
     return cursor.fetchall()
 
+def count_flights_filters(
+    connection: sqlite3.Connection,
+    from_=None,
+    to=None,
+    airline=None,
+    month=None,
+):
+    query = """SELECT count(*) as count
+    FROM flights as f
+    WHERE 1=1
+    """
+    # filters
+    params = []
+    filters = {
+        "f.origin_airport": from_,
+        "f.destination_airport": to,
+        "f.airline": airline,
+        "f.month": month,
+    }
+    for column, value in filters.items():
+        if value:
+            query += f" and {column} = ?"
+            params.append(value)
+
+    cursor = connection.execute(query, params)
+    return cursor.fetchone()
+
+    
 
 def find_fligts_filters(
     connection: sqlite3.Connection,
@@ -90,13 +118,14 @@ def find_fligts_filters(
     month=None,
     sort=None,
     sort_direction=None,
-    page=None,
+    page=1,
+    per_page=25,
 ):
     query = """SELECT f.*, a.airline as AIRLINE_NAME
             FROM flights f
             JOIN airlines a
                 ON f.airline = a.iata_code
-            WHERE 1=1
+            WHERE 1=1 
             """
     # filters
     params = []
@@ -118,7 +147,8 @@ def find_fligts_filters(
     elif sort == "delay":
         query += " order by delay"
     query += f" {sort_direction}"
-    query += " limit 50"
+    query += f" limit {per_page}"
+    query += f" offset {per_page * (page - 1)}"
     logger.debug(query)
     logger.debug(params)
     cursor = connection.execute(query, params)
