@@ -64,9 +64,16 @@
             <input type="radio" name="sort_direction" id="desc" value="desc" {{"checked" if current_sort_direction == "desc"}}>
             <label for="desc">По возрастанию</label>
         </fieldset>
+        <p><label for="per_page">Результатов на страницу:</label>
+        <select name="per_page" id="per_page">
+            {% for n in [25,50,100,150] %}
+                <option value="{{n}}" {{"selected" if current_per_page == n}}>{{n}}</option>
+            {% endfor %}
+        </select></p>
         </p>
         <input type="submit" value="Поиск">
-    </form>
+        <button><a href="{{url_for('index')}}">Сбросить</a></button>
+    <!-- </form> -->
     <h2>Результаты поиска</h2>
     <p>Найдено: {{flights_count}} рейса</p>
     <table border=1>
@@ -94,10 +101,25 @@
     </table>
     <p>Страница {{current_page}} из {{pages_count}}</p>
     {% if current_page > 1 %}
-        <a href="{{url_for('index', page=current_page-1)}}">◀</a>
+        <a href="{{url_for('index', page=current_page-1,from_=current_from_,to=current_to,airline=current_airline,month=current_month,sort=current_sort,sort_direction=current_sort_direction,per_page=current_per_page,)}}">◀</a>
+        {% endif %}
+        {% if current_page < pages_count %}
+        <a href="{{url_for('index', page=current_page+1,from_=current_from_,to=current_to,airline=current_airline,month=current_month,sort=current_sort,sort_direction=current_sort_direction,per_page=current_per_page,)}}">▶</a>
     {% endif %}
-    <a href="{{url_for('index', page=current_page+1)}}">▶</a>
-
+    <!-- <form action="/" method="get"> -->
+        <label for="page">Страница:</label>
+        {% if pages_count < 100 %}
+        <select name="page" id="page">
+            {% for i in range(1, pages_count+1) %}
+            <option value="{{i}}">{{i}}</option>
+            {% endfor %}
+        </select>
+        {% else %}
+        <input type="number" placeholder="номер страницы" id="page" name="page" max="{{pages_count}}" min="1">
+        {% endif %}
+        <input type="submit" value="Перейти">
+    </form>
+        
 
 </body>
 

@@ -36,7 +36,10 @@ def index():
     sort_direction = request.args.get(
         "sort_direction", "asc"
     )
-    page = int(request.args.get("page", 1))
+    page = request.args.get("page") or 1
+    page = int(page)
+    per_page = request.args.get("per_page") or PER_PAGE
+    per_page = int(per_page)
 
     connection = db.connect()
     airlines = db.get_airlines(connection)
@@ -50,7 +53,7 @@ def index():
         sort=sort,
         sort_direction=sort_direction,
         page=page,
-        per_page=PER_PAGE,
+        per_page=per_page,
     )
     flights_count = db.count_flights_filters(
         connection,
@@ -59,7 +62,7 @@ def index():
         airline=airline,
         month=month,
     )['count']
-    pages_count = ceil(flights_count/PER_PAGE)
+    pages_count = ceil(flights_count/per_page)
     
     connection.close()
     return render_template(
@@ -73,6 +76,7 @@ def index():
         current_sort=sort,
         current_sort_direction=sort_direction,
         current_page=page,
+        current_per_page=per_page,
         flights=flights,
         flights_count=flights_count,
         pages_count=pages_count,
