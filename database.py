@@ -1,8 +1,8 @@
 import sqlite3
 import logging
+from models import Flight
 
 logger = logging.getLogger(__name__)
-
 
 class DictRow(sqlite3.Row):
     def __repr__(self):
@@ -152,7 +152,8 @@ def find_fligts_filters(
     logger.debug(query)
     logger.debug(params)
     cursor = connection.execute(query, params)
-    return cursor.fetchall()
+    result = [Flight(**d) for d in cursor.fetchall()]    
+    return result
 
 
 if __name__ == "__main__":

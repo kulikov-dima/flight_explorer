@@ -9,7 +9,11 @@
 
 <body>
     <h1>Flight Explorer</h1>
-    <p>навигация</p>
+    <h2>Рейсы</h2>
+    <p>
+        <a href="{{url_for('index')}}">Рейсы</a> 
+        <a href="{{url_for('airports')}}">Аэропорты</a>
+    </p>
     <form action="/" method="get">
         <p>
             <label for="from">Откуда:</label>
@@ -88,7 +92,7 @@
         </tr>
         {% for flight in flights %}
             <tr>
-                <td>{{flight.YEAR}}-{{flight.MONTH}}-{{flight.DAY}}</td>
+                <td>{{flight.DATE}}</td>
                 <td>{{flight.ORIGIN_AIRPORT}} -> {{flight.DESTINATION_AIRPORT}}</td>
                 <td>{{flight.DISTANCE}}</td>
                 <td>{{flight.SCHEDULED_DEPARTURE}}</td>
