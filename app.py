@@ -2,7 +2,6 @@ from flask import Flask, render_template, request
 import database as db
 import logging
 from math import ceil
-
 logger = logging.getLogger(__name__)
 PER_PAGE = 25
 
@@ -75,9 +74,11 @@ def index():
 
 @app.route("/airports")
 def airports():
+    search = request.args.get('search', '')
     connection = db.connect()
     airports = db.get_airports(connection)
-    ...
+    if search:
+        airports = [a for a in airports if a.match(search)]
     connection.close()
     return render_template('airports.html', airports=airports)
 

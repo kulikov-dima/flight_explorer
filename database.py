@@ -25,7 +25,7 @@ def get_airlines(connection: sqlite3.Connection) -> list[sqlite3.Row]:
     return cursor.fetchall()
 
 
-def get_airports(connection: sqlite3.Connection) -> list[sqlite3.Row]:
+def get_airports(connection: sqlite3.Connection) -> list[Airport]:
     cursor = connection.execute("""
         SELECT *
         FROM airports

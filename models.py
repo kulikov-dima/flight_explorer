@@ -35,21 +35,17 @@ class Flight:
         # TODO прилетел с задержкой и т.д.
         else:
             return "ОК"
+        
     @staticmethod
     def format_military_time(military_time: int):
         l = list(str(military_time).zfill(4))
         l.insert(2,':')
         return "".join(l)
-    
-    @property
-    def SCHEDULED_DEPARTURE_F(self):
-        return self.format_military_time(self.SCHEDULED_DEPARTURE)
-    @property
-    def SCHEDULED_ARRIVAL_F(self):
-        return self.format_military_time(self.SCHEDULED_ARRIVAL)
-    @property
-    def AIR_TIME_F(self):
-        return self.format_military_time(self.AIR_TIME)
+
+    def __post_init__(self):
+        self.SCHEDULED_DEPARTURE = self.format_military_time(self.SCHEDULED_DEPARTURE)
+        self.SCHEDULED_ARRIVAL = self.format_military_time(self.SCHEDULED_ARRIVAL)
+        self.AIR_TIME = self.format_military_time(self.AIR_TIME)
         
     
 
@@ -60,13 +56,17 @@ class Airport:
     CITY: str
     STATE: str
     COUNTRY: str
+
     def match(self, search):
-        ...
-        return
+        return search in self.IATA_CODE+"/"+self.AIRPORT+"/"+self.CITY+"/"+self.STATE
+        # return
 
 
 if __name__ == "__main__":
-    d = {'YEAR': 2015, 'MONTH': 1, 'DAY': 1, 'DAY_OF_WEEK': 4, 'AIRLINE': 'OO', 'FLIGHT_NUMBER': 7419, 'ORIGIN_AIRPORT': 'ABR', 'DESTINATION_AIRPORT': 'MSP', 'SCHEDULED_DEPARTURE': 510, 'DEPARTURE_DELAY': -2, 'AIR_TIME': 41, 'DISTANCE': 257, 'SCHEDULED_ARRIVAL': 619, 'ARRIVAL_DELAY': -4, 'DIVERTED': 0, 'CANCELLED': 0, 'AIRLINE_NAME': 'Skywest Airlines Inc.'}
-    f = Flight(**d)
-    print(f.DATE)
+    # d = {'YEAR': 2015, 'MONTH': 1, 'DAY': 1, 'DAY_OF_WEEK': 4, 'AIRLINE': 'OO', 'FLIGHT_NUMBER': 7419, 'ORIGIN_AIRPORT': 'ABR', 'DESTINATION_AIRPORT': 'MSP', 'SCHEDULED_DEPARTURE': 510, 'DEPARTURE_DELAY': -2, 'AIR_TIME': 41, 'DISTANCE': 257, 'SCHEDULED_ARRIVAL': 619, 'ARRIVAL_DELAY': -4, 'DIVERTED': 0, 'CANCELLED': 0, 'AIRLINE_NAME': 'Skywest Airlines Inc.'}
+    # f = Flight(**d)
+    # print(f.DATE)
+    d = {'IATA_CODE': 'ABR', 'AIRPORT': 'Aberdeen Regional Airport', 'CITY': 'Aberdeen', 'STATE': 'SD', 'COUNTRY': 'USA'}
+    a = Airport(**d)
+    print(a.match('asdf'))
 
