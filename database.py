@@ -25,12 +25,16 @@ def get_airlines(connection: sqlite3.Connection) -> list[sqlite3.Row]:
     return cursor.fetchall()
 
 
-def get_airports(connection: sqlite3.Connection) -> list[Airport]:
-    cursor = connection.execute("""
+def get_airports(connection: sqlite3.Connection, sort=None, sort_direction=None) -> list[sqlite3.Row]:
+    query = """
         SELECT *
         FROM airports
-        ORDER BY airport
-    """)
+    """
+    if sort:
+        query += f" ORDER BY {sort}"
+    if sort_direction:
+        query += f" {sort_direction}"
+    cursor = connection.execute(query)
 
     return [Airport(**d) for d in cursor.fetchall()]
 

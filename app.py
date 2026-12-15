@@ -26,9 +26,9 @@ def index():
     sort = request.args.get("sort", "date")
     sort_direction = request.args.get("sort_direction", "asc")
 
-    page = request.args.get("page", type=int) or 1
+    page = request.args.get("page", 1, type=int)
 
-    per_page = request.args.get("per_page", type=int) or PER_PAGE
+    per_page = request.args.get("per_page", PER_PAGE, type=int)
 
     connection = db.connect()
     airlines = db.get_airlines(connection)
@@ -75,12 +75,14 @@ def index():
 @app.route("/airports")
 def airports():
     search = request.args.get('search', '')
+    sort = request.args.get('sort', 'IATA_CODE')
+    sort_direction = request.args.get('sort_direction', 'desc')
     connection = db.connect()
     airports = db.get_airports(connection)
     if search:
         airports = [a for a in airports if a.match(search)]
     connection.close()
-    return render_template('airports.html', airports=airports)
+    return render_template('airports.html', airports=airports, sort=sort, sort_direction=sort_direction)
 
 
 if __name__ == "__main__":

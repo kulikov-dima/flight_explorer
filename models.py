@@ -1,4 +1,4 @@
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import datetime
 
 @dataclass
@@ -15,11 +15,17 @@ class Flight:
     DEPARTURE_DELAY: int
     AIR_TIME: int
     DISTANCE: int
-    SCHEDULED_ARRIVAL: int 
+    SCHEDULED_ARRIVAL: int
     ARRIVAL_DELAY: int
     DIVERTED: int
     CANCELLED: int
     AIRLINE_NAME: str
+
+    def __post_init__(self):
+        time_fields = ['SCHEDULED_DEPARTURE','SCHEDULED_ARRIVAL','AIR_TIME']
+        for a in time_fields:
+            setattr(self, a, self.format_military_time(getattr(self,a)))
+        
 
     @property
     def DATE(self):
