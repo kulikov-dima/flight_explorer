@@ -64,7 +64,7 @@ class Airport:
     COUNTRY: str
 
     def match(self, search):
-        return search in self.IATA_CODE+"/"+self.AIRPORT+"/"+self.CITY+"/"+self.STATE
+        return search.lower() in (self.IATA_CODE+"/"+self.AIRPORT+"/"+self.CITY+"/"+self.STATE).lower()
         # return
 
 
