@@ -1,6 +1,6 @@
 import sqlite3
 import logging
-from models import Flight
+from models import Flight, Airport
 
 logger = logging.getLogger(__name__)
 
@@ -32,7 +32,7 @@ def get_airports(connection: sqlite3.Connection) -> list[sqlite3.Row]:
         ORDER BY airport
     """)
 
-    return cursor.fetchall()
+    return [Airport(**d) for d in cursor.fetchall()]
 
 
 def find_airports(connection: sqlite3.Connection, city):
@@ -152,7 +152,7 @@ def find_fligts_filters(
     logger.debug(query)
     logger.debug(params)
     cursor = connection.execute(query, params)
-    result = [Flight(**d) for d in cursor.fetchall()]    
+    result = [Flight(**d) for d in cursor.fetchall()]
     return result
 
 

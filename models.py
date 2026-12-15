@@ -35,10 +35,31 @@ class Flight:
         # TODO прилетел с задержкой и т.д.
         else:
             return "ОК"
+    @staticmethod
+    def format_military_time(military_time: int):
+        l = list(str(military_time).zfill(4))
+        l.insert(2,':')
+        return "".join(l)
+    
+    @property
+    def SCHEDULED_DEPARTURE_F(self):
+        return self.format_military_time(self.SCHEDULED_DEPARTURE)
+    @property
+    def SCHEDULED_ARRIVAL_F(self):
+        return self.format_military_time(self.SCHEDULED_ARRIVAL)
+    @property
+    def AIR_TIME_F(self):
+        return self.format_military_time(self.AIR_TIME)
+        
+    
 
 @dataclass
 class Airport:
-    ...
+    IATA_CODE: str
+    AIRPORT: str
+    CITY: str
+    STATE: str
+    COUNTRY: str
     def match(self, search):
         ...
         return

@@ -25,12 +25,10 @@ def index():
         "month",
     )
     sort = request.args.get("sort", "date")
-    sort_direction = request.args.get(
-        "sort_direction", "asc"
-    )
+    sort_direction = request.args.get("sort_direction", "asc")
 
     page = request.args.get("page", type=int) or 1
-    
+
     per_page = request.args.get("per_page", type=int) or PER_PAGE
 
     connection = db.connect()
@@ -54,8 +52,8 @@ def index():
         airline=airline,
         month=month,
     )['count']
-    pages_count = ceil(flights_count/per_page)
-    
+    pages_count = ceil(flights_count / per_page)
+
     connection.close()
     return render_template(
         "index.html",
@@ -74,6 +72,7 @@ def index():
         pages_count=pages_count,
     )
 
+
 @app.route("/airports")
 def airports():
     connection = db.connect()
@@ -84,5 +83,9 @@ def airports():
 
 
 if __name__ == "__main__":
-    logging.basicConfig(level=logging.DEBUG)
+    logging.basicConfig(
+        level=logging.DEBUG,
+        format="%(asctime)s - %(levelname)s - %(name)s [%(lineno)s] - %(message)s",
+        datefmt="%Y-%m-%d %H:%M:%S",
+    )
     app.run(debug=True, host="0.0.0.0")
