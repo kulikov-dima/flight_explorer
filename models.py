@@ -1,4 +1,4 @@
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import datetime
 
 @dataclass
@@ -15,11 +15,17 @@ class Flight:
     DEPARTURE_DELAY: int
     AIR_TIME: int
     DISTANCE: int
-    SCHEDULED_ARRIVAL: int 
+    SCHEDULED_ARRIVAL: int
     ARRIVAL_DELAY: int
     DIVERTED: int
     CANCELLED: int
     AIRLINE_NAME: str
+
+    def __post_init__(self):
+        time_fields = ['SCHEDULED_DEPARTURE','SCHEDULED_ARRIVAL','AIR_TIME']
+        for a in time_fields:
+            setattr(self, a, self.format_military_time(getattr(self,a)))
+        
 
     @property
     def DATE(self):
@@ -40,18 +46,7 @@ class Flight:
         l = list(str(military_time).zfill(4))
         l.insert(2,':')
         return "".join(l)
-    
-    @property
-    def SCHEDULED_DEPARTURE_F(self):
-        return self.format_military_time(self.SCHEDULED_DEPARTURE)
-    @property
-    def SCHEDULED_ARRIVAL_F(self):
-        return self.format_military_time(self.SCHEDULED_ARRIVAL)
-    @property
-    def AIR_TIME_F(self):
-        return self.format_military_time(self.AIR_TIME)
-        
-    
+
 
 @dataclass
 class Airport:
@@ -66,7 +61,8 @@ class Airport:
 
 
 if __name__ == "__main__":
-    d = {'YEAR': 2015, 'MONTH': 1, 'DAY': 1, 'DAY_OF_WEEK': 4, 'AIRLINE': 'OO', 'FLIGHT_NUMBER': 7419, 'ORIGIN_AIRPORT': 'ABR', 'DESTINATION_AIRPORT': 'MSP', 'SCHEDULED_DEPARTURE': 510, 'DEPARTURE_DELAY': -2, 'AIR_TIME': 41, 'DISTANCE': 257, 'SCHEDULED_ARRIVAL': 619, 'ARRIVAL_DELAY': -4, 'DIVERTED': 0, 'CANCELLED': 0, 'AIRLINE_NAME': 'Skywest Airlines Inc.'}
+    # d = {'YEAR': 2015, 'MONTH': 1, 'DAY': 1, 'DAY_OF_WEEK': 4, 'AIRLINE': 'OO', 'FLIGHT_NUMBER': 7419, 'ORIGIN_AIRPORT': 'ABR', 'DESTINATION_AIRPORT': 'MSP', 'SCHEDULED_DEPARTURE': 510, 'DEPARTURE_DELAY': -2, 'AIR_TIME': 41, 'DISTANCE': 257, 'SCHEDULED_ARRIVAL': 619, 'ARRIVAL_DELAY': -4, 'DIVERTED': 0, 'CANCELLED': 0, 'AIRLINE_NAME': 'Skywest Airlines Inc.'}
+    
     f = Flight(**d)
     print(f.DATE)
 

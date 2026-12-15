@@ -20,10 +20,42 @@
     </form>
     <table border="1">
         <tr>
-            <th>Код</th>
-            <th>Название</th>
-            <th>Город</th>
-            <th>Штат</th>
+            <th><a href="{{url_for('airports', sort='IATA_CODE', sort_direction='asc' if sort_direction=='desc' else 'desc')}}">Код</a>
+                {%if sort=='IATA_CODE'%}
+                    {% if sort_direction=='desc'%}
+                    ↑
+                    {%else%}
+                    ↓
+                    {%endif%}
+                {%endif%}
+            </th>
+            <th><a href="{{url_for('airports', sort='AIRPORT', sort_direction='asc' if sort_direction=='desc' else 'desc')}}">Название</a>
+                {%if sort=='AIRPORT'%}
+                    {% if sort_direction=='desc'%}
+                    ↑
+                    {%else%}
+                    ↓
+                    {%endif%}
+                {%endif%}
+            </th>
+            <th><a href="{{url_for('airports', sort='CITY', sort_direction='asc' if sort_direction=='desc' else 'desc')}}">Город</a>
+                {%if sort=='CITY'%}
+                    {% if sort_direction=='desc'%}
+                    ↑
+                    {%else%}
+                    ↓
+                    {%endif%}
+                {%endif%}
+            </th>
+            <th><a href="{{url_for('airports', sort='STATE', sort_direction='asc' if sort_direction=='desc' else 'desc')}}">Штат</a>
+                {%if sort=='STATE'%}
+                    {% if sort_direction=='desc'%}
+                    ↑
+                    {%else%}
+                    ↓
+                    {%endif%}
+                {%endif%}
+            </th>
             <th>Рейсы</th>
         </tr>
         {% for airport in airports %}
